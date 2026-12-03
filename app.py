@@ -1,4 +1,24 @@
 from flask import Flask, jsonify
+import os
+
+CONFIG_LOCATION = os.environ.get("CONFIG_LOCATION", "/opt/config/application.properties")
+
+def load_properties(path):
+    """Read a key=value file. Skip blank lines and # comments."""
+    props = {}
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            key, value = line.split("=", 1)
+            props[key.strip()] = value.strip()
+    return props
+
+
+CONFIG = load_properties(CONFIG_LOCATION)
+print(f"Loaded {len(CONFIG)} settings from {CONFIG_LOCATION}")
+print(f"Database URL: {CONFIG['spring.datasource.url']}")
 
 app = Flask(__name__)
 
